@@ -1,0 +1,189 @@
+selectall; delete;
+
+mesh_acc = 2;
+ring_rad = 10e-6;
+track_length = 3e-6;
+gap_width_track = 0.15e-6;
+gap_width_rings = 0.2e-6;
+
+
+clad_dim = ring_rad*3;
+clad_thickness = 12e-6;
+extra = 5e-6;
+
+wg_width = 0.5e-6;
+wg_thickness = 0.22e-6; 
+
+port_width = 3e-6;
+port_thickness = 3e-6;
+
+start_wave = 1.5e-6;
+end_wave = 1.6e-6;
+
+mode = 'user select';
+
+# Materials
+material_Si = "Si (Silicon) - Palik";
+material_SiO2 = "SiO2 (Glass) - Palik";
+
+# Double Ring Resonator Collection
+addstructuregroup;
+set("name", "Serially Coupled double Ring Resonator");
+
+adduserprop("Lc", 2, track_length);
+adduserprop("gap_track", 2, gap_width_track);
+adduserprop("gap_rings", 2, gap_width_rings);
+adduserprop("radius", 2, ring_rad);
+adduserprop("base angle", 0, 90);
+adduserprop("base width", 2, wg_width);
+adduserprop("base height", 2, wg_thickness);
+adduserprop("material", 5, material_Si);
+adduserprop("x span", 2, clad_dim*2);
+
+set("x", 0);
+set("y", 0);
+set("z", 0);
+set("use relative coordinates", 1);
+
+addwaveguide; 
+set("name","arc1"); 
+addtogroup("::model::Serially Coupled double Ring Resonator");
+addwaveguide; 
+set("name","arc2"); 
+addtogroup("::model::Serially Coupled double Ring Resonator");
+addwaveguide; 
+set("name","arc3");
+addtogroup("::model::Serially Coupled double Ring Resonator"); 
+addwaveguide; 
+set("name","arc4"); 
+addtogroup("::model::Serially Coupled double Ring Resonator");
+addwaveguide; 
+set("name","arc5"); 
+addtogroup("::model::Serially Coupled double Ring Resonator");
+addwaveguide; 
+set("name","arc6"); 
+addtogroup("::model::Serially Coupled double Ring Resonator");
+addwaveguide; 
+set("name","arc7"); 
+addtogroup("::model::Serially Coupled double Ring Resonator");
+addwaveguide; 
+set("name","arc8"); 
+addtogroup("::model::Serially Coupled double Ring Resonator");
+
+addwaveguide; 
+set("name","inner_top_top"); 
+addtogroup("::model::Serially Coupled double Ring Resonator");
+addwaveguide; 
+set("name","inner_bottom_top");
+addtogroup("::model::Serially Coupled double Ring Resonator");
+addwaveguide; 
+set("name","inner_top_bottom"); 
+addtogroup("::model::Serially Coupled double Ring Resonator");
+addwaveguide; 
+set("name","inner_bottom_bottom");
+addtogroup("::model::Serially Coupled double Ring Resonator");
+
+addwaveguide; 
+set("name","outer_top"); 
+addtogroup("::model::Serially Coupled double Ring Resonator");
+addwaveguide; 
+set("name","outer_bottom");
+addtogroup("::model::Serially Coupled double Ring Resonator");
+
+drawing_script = '
+# simplify variable names by removing spaces
+base_angle = %base angle%;
+base_width = %base width%;
+base_height = %base height%;
+x_span = %x span%;
+
+selectall;
+set("detail",0.5);
+set("material",material);
+set("base angle",base_angle);
+set("base height",base_height);
+set("base width",base_width);
+
+# magic number
+# The cubic Bezier curve using this magic number in the pole points approximates the semi-circile with least error
+m=0.55191502449; 
+
+
+# Poles for four quarter-circles
+px1 = radius*[0;m;1;1]+Lc/2;
+py1 = radius*[1;1;m;0]+(gap_rings+base_width)/2+radius;
+p1 = [px1,py1];
+px2 = radius*[0;m;1;1]+Lc/2;
+py2 = radius*[-1;-1;-m;0]+(gap_rings+base_width)/2+radius;
+p2 = [px2,py2];
+px3 = radius*[-1;-1;-m;0]-Lc/2;
+py3 = radius*[0;-m;-1;-1]+(gap_rings+base_width)/2+radius;
+p3 = [px3,py3];
+px4 = radius*[-1;-1;-m;0]-Lc/2;
+py4 = radius*[0;m;1;1]+(gap_rings+base_width)/2+radius;
+p4 = [px4,py4];
+
+px5 = radius*[0;m;1;1]+Lc/2;
+py5 = radius*[1;1;m;0]-(gap_rings+base_width)/2-radius;
+p5 = [px5,py5];
+px6 = radius*[0;m;1;1]+Lc/2;
+py6 = radius*[-1;-1;-m;0]-(gap_rings+base_width)/2-radius;
+p6 = [px6,py6];
+px7 = radius*[-1;-1;-m;0]-Lc/2;
+py7 = radius*[0;-m;-1;-1]-(gap_rings+base_width)/2-radius;
+p7 = [px7,py7];
+px8 = radius*[-1;-1;-m;0]-Lc/2;
+py8 = radius*[0;m;1;1]-(gap_rings+base_width)/2-radius;
+p8 = [px8,py8];
+
+select("arc1");
+set("poles",p1);
+
+select("arc2");
+set("poles",p2);
+
+select("arc3");
+set("poles",p3);
+
+select("arc4");
+set("poles",p4);
+
+select("arc5");
+set("poles",p5);
+
+select("arc6");
+set("poles",p6);
+
+select("arc7");
+set("poles",p7);
+
+select("arc8");
+set("poles",p8);
+
+wg_y = radius*2+gap_track+base_width*1.5+gap_rings/2;
+setnamed("outer_top","poles",[-x_span/2, wg_y;x_span/2, wg_y]);
+setnamed("outer_bottom","poles",[-x_span/2,-wg_y;x_span/2,-wg_y]);
+
+wg_y_inner = (gap_rings + base_width)/2;
+setnamed("inner_top_top","poles",[Lc/2,wg_y_inner;-Lc/2,wg_y_inner]);
+setnamed("inner_bottom_top","poles",[Lc/2,wg_y_inner + radius*2;-Lc/2,wg_y_inner + radius*2]);
+
+setnamed("inner_top_bottom","poles",[Lc/2,-wg_y_inner;-Lc/2,-wg_y_inner]);
+setnamed("inner_bottom_bottom","poles",[Lc/2,-wg_y_inner - radius*2;-Lc/2,-wg_y_inner - radius*2]);
+
+if (Lc==0) {
+   setnamed("inner_top_top","enabled",0);
+   setnamed("inner_bottom_top","enabled",0);
+   setnamed("inner_top_bottom","enabled",0);
+   setnamed("inner_bottom_bottom","enabled",0);
+}
+else {
+   setnamed("inner_top_top","enabled",1);
+   setnamed("inner_bottom_top","enabled",1);
+   setnamed("inner_top_bottom","enabled",1);
+   setnamed("inner_bottom_bottom","enabled",1);
+}
+';
+
+select("Serially Coupled double Ring Resonator");
+set("script", drawing_script);

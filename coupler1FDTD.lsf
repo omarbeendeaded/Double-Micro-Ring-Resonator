@@ -1,0 +1,79 @@
+if (exist('FDTD') == 0) {
+    select('FDTD');
+    delete;
+}
+
+# Add FDTD
+addfdtd;
+set('y', 1.5*ring_rad); set('y span', ring_rad*1.7);
+set('x', 0);  set('x span', 2.5*(ring_rad+track_length/2));
+set('z', 0);  set('z span', 4e-6);
+set('min mesh step', 0.00025e-6);
+set('mesh accuracy', mesh_acc);
+set('background material', material_SiO2);
+
+# Draw Port 1
+addport;
+set('injection axis', 'x-axis');
+set('direction', 'forward');
+set('x', -ring_rad-track_length/2); 
+set('y', ring_rad*2+1.5*wg_width+gap_width_rings/2+gap_width_track); set('y span', port_width);
+set('z', 0); set('z span', port_thickness);
+set('mode selection', mode);
+set('number of field profile samples', 10);
+set('selected mode numbers', 1);
+
+# Draw Port 2
+addport;
+set('injection axis', 'x-axis');
+set('direction', 'backward');
+set('x', ring_rad+track_length/2); 
+set('y', ring_rad*2+1.5*wg_width+gap_width_rings/2+gap_width_track); set('y span', port_width);
+set('z', 0); set('z span', port_thickness);
+set('mode selection', mode);
+set('number of field profile samples', 10);
+set('selected mode numbers', 1);
+
+# Draw Port 3
+addport;
+set('injection axis', 'y-axis');
+set('direction', 'forward');
+set('x', ring_rad+track_length/2); set('x span', port_width);
+set('y', ring_rad+(gap_width_rings+wg_width)/2); 
+set('z', 0); set('z span', port_thickness);
+set('mode selection', mode);
+set('bent waveguide', 1);
+set('bend orientation', 90);
+set('bend radius', ring_rad);
+set('bend location', 'user specified');
+set('bend location x', ring_rad+track_length/2);
+set('bend location y', ring_rad+(gap_width_rings+wg_width)/2);
+set('bend location z', 0);
+set('number of field profile samples', 10);
+set('selected mode numbers', 1);
+
+
+# Draw Port 4
+addport;
+set('injection axis', 'y-axis');
+set('direction', 'forward');
+set('x', -ring_rad-track_length/2); set('x span', port_width);
+set('y', ring_rad+(gap_width_rings+wg_width)/2); 
+set('z', 0); set('z span', port_thickness);
+set('mode selection', mode);
+set('bent waveguide', 1);
+set('bend orientation', 270);
+set('bend radius', ring_rad);
+set('bend location', 'user specified');
+set('bend location x', -ring_rad-track_length/2);
+set('bend location y', ring_rad+(gap_width_rings+wg_width)/2);
+set('bend location z', 0);
+set('number of field profile samples', 10);
+set('selected mode numbers', 1);
+
+
+
+select('FDTD::ports');
+set('monitor frequency points', 500);
+setglobalsource("wavelength start", start_wave);
+setglobalsource("wavelength stop", end_wave); 
